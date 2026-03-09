@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Algorithmic Lending and Credit Access</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=DM+Sans:ital,wght@0,300..700;1,300..700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #faf8f4;
+  --surface: #ffffff;
+  --panel: #1a2332;
+  --panel-surface: #243040;
+  --panel-text: #e8edf3;
+  --panel-muted: #8899aa;
+  --text: #1a1a1a;
+  --muted: #6b7264;
+  --accent: #2d6a4f;
+  --accent-bright: #40916c;
+  --accent-light: #f0f7f2;
+  --warm: #f5f0e6;
+  --warm-dark: #e8dfd0;
+  --border: #ddd6c8;
+  --positive: #2d6a4f;
+  --positive-light: #d8f3dc;
+  --negative: #c1121f;
+  --negative-light: #fde8e8;
+  --warning: #b5651d;
+  --warning-light: #fef3e2;
+  --info: #1d4e89;
+  --info-light: #e8f0fb;
+  --gold: #b8860b;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.75;
+  font-size:16.5px;
+  -webkit-font-smoothing:antialiased;
+}
+.container{max-width:880px;margin:0 auto;padding:0 1.5rem 4rem}
+
+/* Header */
+.site-header{
+  padding:3.5rem 1rem 2rem;
+  text-align:center;
+  position:relative;
+}
+.site-header::after{
+  content:'';display:block;width:60px;height:3px;
+  background:var(--accent);margin:1.5rem auto 0;border-radius:2px;
+}
+.site-header .label{
+  text-transform:uppercase;letter-spacing:.18em;font-size:.7rem;
+  color:var(--accent);font-weight:600;margin-bottom:.75rem;
+}
+.site-header h1{
+  font-family:'Fraunces',serif;font-size:2.4rem;font-weight:600;
+  line-height:1.2;margin-bottom:.6rem;
+  font-variation-settings:'opsz' 40;
+}
+.site-header .subtitle{
+  color:var(--muted);font-size:.95rem;font-style:italic;
+  max-width:500px;margin:0 auto;
+}
+
+/* Tab Navigation */
+.tabs{
+  display:flex;gap:0;
+  background:var(--panel);
+  border-radius:12px;
+  margin:2rem 0 0;padding:6px;
+  position:sticky;top:8px;z-index:100;
+  box-shadow:0 4px 20px rgba(0,0,0,.15);
+}
+.tab{
+  flex:1;padding:.7rem .4rem;text-align:center;
+  font-size:.76rem;font-weight:500;
+  color:var(--panel-muted);cursor:pointer;
+  border:none;background:none;border-radius:8px;
+  transition:all .25s ease;letter-spacing:.01em;
+  line-height:1.35;
+}
+.tab:hover{color:var(--panel-text);background:rgba(255,255,255,.06)}
+.tab.active{
+  color:#fff;background:var(--accent);
+  box-shadow:0 2px 8px rgba(45,106,79,.35);
+  font-weight:600;
+}
+.tab .tab-num{
+  font-size:.6rem;text-transform:uppercase;
+  letter-spacing:.08em;opacity:.65;margin-right:.35em;
+}
+
+/* Pages */
+.page{display:none;padding:2.5rem 0}
+.page.active{display:block;animation:fadeUp .4s ease-out}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+h2{
+  font-family:'Fraunces',serif;font-size:1.55rem;font-weight:500;
+  margin:2.5rem 0 .75rem;padding-bottom:.5rem;
+  border-bottom:2px solid var(--border);
+  font-variation-settings:'opsz' 32;
+}
+h2:first-child{margin-top:0}
+h3{
+  font-family:'Fraunces',serif;font-size:1.1rem;font-weight:500;
+  margin:1.75rem 0 .5rem;color:var(--accent);
+  font-variation-settings:'opsz' 24;
+}
+p{margin-bottom:1rem}
+a{color:var(--accent);text-decoration-color:var(--accent-bright);text-underline-offset:2px}
+a:hover{color:var(--accent-bright)}
+
+/* Callouts */
+.callout{
+  background:var(--warm);border-radius:8px;
+  padding:1rem 1.25rem;margin:1.5rem 0;font-size:.92rem;
+  position:relative;overflow:hidden;
+}
+.callout::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:4px;
+  background:var(--accent);border-radius:4px 0 0 4px;
+}
+.callout.positive::before{background:var(--positive)}
+.callout.warning::before{background:var(--warning)}
+.callout.negative::before{background:var(--negative)}
+.callout.info::before{background:var(--info)}
+.callout.positive{background:#edf7f0}
+.callout.warning{background:#fef8f0}
+.callout.info{background:#eef4fb}
+.callout strong{display:block;margin-bottom:.25rem;font-family:'Fraunces',serif;font-weight:600;font-size:.98rem}
+ul,ol{margin:.75rem 0 1rem 1.5rem}
+li{margin-bottom:.35rem}
+
+/* Profile Cards */
+.profiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.6rem;margin:1.25rem 0}
+.profile-card{
+  background:var(--surface);border:2px solid var(--border);
+  border-radius:12px;padding:.85rem;cursor:pointer;
+  transition:all .25s ease;text-align:center;
+  position:relative;overflow:hidden;
+}
+.profile-card::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,var(--accent-light),transparent);
+  opacity:0;transition:opacity .25s;
+}
+.profile-card:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:0 6px 20px rgba(45,106,79,.1)}
+.profile-card:hover::before{opacity:1}
+.profile-card.selected{border-color:var(--accent);background:var(--accent-light);box-shadow:0 6px 20px rgba(45,106,79,.15)}
+.profile-card.selected::before{opacity:1}
+.profile-card *{position:relative}
+.avatar{
+  width:44px;height:44px;border-radius:50%;
+  background:var(--panel);color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Fraunces',serif;font-size:1.15rem;font-weight:600;
+  margin:0 auto .45rem;
+  transition:background .25s;
+}
+.profile-card.selected .avatar{background:var(--accent)}
+.pname{font-weight:600;font-size:.88rem}
+.ptitle{font-size:.72rem;color:var(--muted);margin-top:.1rem}
+
+/* Analysis Panel */
+.analysis{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:14px;padding:1.75rem;margin:1.5rem 0;
+  min-height:200px;
+  box-shadow:0 2px 12px rgba(0,0,0,.04);
+}
+.analysis.hidden{
+  display:flex;align-items:center;justify-content:center;
+  color:var(--muted);font-style:italic;font-size:.9rem;
+  background:var(--warm);border:1px dashed var(--border);
+  box-shadow:none;
+}
+
+/* Factor Bars */
+.factor{margin-bottom:.85rem}
+.factor-header{display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:.3rem;align-items:baseline}
+.factor-label{font-weight:600}
+.factor-weight{color:var(--muted);font-size:.7rem}
+.factor-bar{height:8px;background:var(--warm);border-radius:4px;overflow:hidden}
+.factor-fill{height:100%;border-radius:4px;transition:width .7s cubic-bezier(.22,1,.36,1)}
+.factor-fill.high{background:var(--positive)}
+.factor-fill.mid{background:var(--warning)}
+.factor-fill.low{background:var(--negative)}
+.factor-note{font-size:.72rem;color:var(--muted);margin-top:.2rem}
+
+/* Score Gauge */
+.score-section{
+  display:flex;align-items:center;gap:1.5rem;margin:1.5rem 0;
+  padding:1.1rem 1.25rem;background:var(--bg);border-radius:10px;
+  border:1px solid var(--border);
+}
+.score-number{
+  font-family:'Fraunces',serif;font-size:2.8rem;font-weight:700;line-height:1;
+  font-variation-settings:'opsz' 72;
+}
+.score-number.excellent{color:var(--positive)}
+.score-number.good{color:#38855f}
+.score-number.fair{color:var(--warning)}
+.score-number.poor{color:var(--negative)}
+.score-label{font-size:.78rem;font-weight:600;margin-top:.15rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.score-detail{flex:1}
+.score-meter{
+  height:10px;border-radius:5px;position:relative;overflow:hidden;
+  background:linear-gradient(to right,
+    var(--negative) 0%,var(--negative) 28%,
+    var(--warning) 28%,var(--warning) 52%,
+    #38855f 52%,#38855f 76%,
+    var(--positive) 76%);
+}
+.score-marker{
+  position:absolute;top:-3px;width:4px;height:16px;
+  background:var(--text);border-radius:2px;
+  transition:left .7s cubic-bezier(.22,1,.36,1);
+  box-shadow:0 1px 4px rgba(0,0,0,.3);
+}
+.score-ranges{display:flex;justify-content:space-between;font-size:.65rem;color:var(--muted);margin-top:.4rem;font-weight:500}
+
+/* Decision Card */
+.decision{padding:1rem 1.25rem;border-radius:10px;margin-top:1rem;font-size:.9rem}
+.decision.approved{background:var(--positive-light);border:1px solid rgba(45,106,79,.2)}
+.decision.denied{background:var(--negative-light);border:1px solid rgba(193,18,31,.15)}
+.decision .verdict{font-family:'Fraunces',serif;font-weight:700;font-size:1.15rem;margin-bottom:.25rem}
+.decision.approved .verdict{color:var(--positive)}
+.decision.denied .verdict{color:var(--negative)}
+
+/* Comparison Layout */
+.comparison{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin:1.25rem 0}
+.comp-panel{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:12px;padding:1.25rem;
+}
+.comp-panel h4{
+  font-family:'Fraunces',serif;font-size:.85rem;font-weight:600;
+  text-transform:uppercase;letter-spacing:.06em;
+  color:var(--muted);margin-bottom:.75rem;
+  padding-bottom:.4rem;border-bottom:1px solid var(--border);
+}
+.comp-panel.ml{border:2px solid var(--accent)}
+.comp-panel.ml h4{color:var(--accent)}
+.fico-factor-line{font-size:.8rem;padding:.3rem 0;border-bottom:1px solid #f0ece4}
+.fico-factor-line:last-child{border-bottom:none}
+.extra-factor{
+  background:var(--accent-light);padding:.4rem .65rem;
+  border-radius:6px;font-size:.8rem;margin-bottom:.4rem;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.tag{font-size:.65rem;padding:.1rem .35rem;border-radius:3px;font-weight:700;color:#fff}
+.tag.pos{background:var(--positive)}
+.tag.neg{background:var(--negative)}
+.tag.neutral{background:var(--muted)}
+
+/* Tala Phone Dashboard */
+.phone-frame{
+  max-width:340px;margin:1.5rem auto;
+  background:linear-gradient(145deg,#1a2332,#0d1520);
+  border-radius:28px;padding:10px;
+  box-shadow:0 12px 40px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.05);
+}
+.phone-notch{
+  width:100px;height:6px;background:#0d1520;
+  border-radius:3px;margin:0 auto 8px;
+}
+.phone-screen{
+  background:var(--surface);border-radius:20px;
+  padding:1.25rem;min-height:380px;
+}
+.phone-screen h4{
+  font-family:'Fraunces',serif;font-size:.82rem;font-weight:600;
+  color:var(--muted);text-transform:uppercase;letter-spacing:.06em;
+  margin-bottom:.6rem;
+}
+.signal{display:flex;align-items:center;gap:.65rem;padding:.55rem 0;border-bottom:1px solid #f0ece4}
+.signal:last-child{border-bottom:none}
+.signal-icon{
+  width:34px;height:34px;border-radius:9px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1rem;flex-shrink:0;
+}
+.signal-icon.strong{background:var(--positive-light);color:var(--positive)}
+.signal-icon.moderate{background:var(--warning-light);color:var(--warning)}
+.signal-icon.weak{background:var(--negative-light);color:var(--negative)}
+.signal-text{flex:1}
+.signal-label{font-size:.8rem;font-weight:600}
+.signal-detail{font-size:.7rem;color:var(--muted)}
+.signal-strength{
+  font-size:.68rem;font-weight:700;padding:.15rem .45rem;
+  border-radius:4px;
+}
+.signal-strength.strong{background:var(--positive-light);color:var(--positive)}
+.signal-strength.moderate{background:var(--warning-light);color:var(--warning)}
+
+/* Tala Result */
+.tala-result{text-align:center;padding:.9rem;margin-top:.6rem;border-radius:10px;background:var(--bg)}
+.tala-score{font-family:'Fraunces',serif;font-size:2.2rem;font-weight:700;color:var(--accent)}
+.tala-decision{font-size:.82rem;color:var(--muted);margin-top:.15rem;font-weight:500}
+
+/* Insight Box */
+.insight{
+  background:var(--warm);border:1px solid var(--warm-dark);
+  border-radius:10px;padding:1rem 1.25rem;margin-top:1.25rem;font-size:.88rem;
+}
+.insight strong{color:var(--accent);font-family:'Fraunces',serif}
+
+/* Page nav */
+.page-nav{display:flex;justify-content:space-between;margin-top:2.5rem;padding-top:1.25rem;border-top:1px solid var(--border)}
+.nav-btn{
+  padding:.65rem 1.6rem;background:var(--accent);color:#fff;
+  border:none;border-radius:8px;cursor:pointer;
+  font-size:.85rem;font-weight:600;transition:all .2s;
+  font-family:'DM Sans',sans-serif;
+}
+.nav-btn:hover{background:var(--accent-bright);transform:translateY(-1px);box-shadow:0 4px 12px rgba(45,106,79,.25)}
+.nav-btn.secondary{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+.nav-btn.secondary:hover{background:var(--accent-light)}
+
+/* Footer */
+.site-footer{
+  margin-top:3rem;padding-top:1.5rem;
+  border-top:2px solid var(--border);
+  font-size:.82rem;color:var(--muted);
+}
+.site-footer a{color:var(--accent)}
+
+/* Responsive */
+@media(max-width:700px){
+  .comparison{grid-template-columns:1fr}
+  .score-section{flex-direction:column;text-align:center}
+  .tab{font-size:.68rem;padding:.6rem .2rem}
+  .profiles{grid-template-columns:1fr 1fr}
+  .site-header h1{font-size:1.8rem}
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<header class="site-header">
+  <div class="label">FINAN VIII · Unit 3 Resource</div>
+  <h1>Algorithmic Lending &amp; Credit Access</h1>
+  <p class="subtitle">Three approaches to deciding who gets a loan, and why better algorithms mean better access</p>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button class="tab active" role="tab" aria-selected="true" onclick="showPage(0)"><span class="tab-num">Overview</span>How Lending Works</button>
+  <button class="tab" role="tab" aria-selected="false" onclick="showPage(1)"><span class="tab-num">Approach 1</span>Traditional FICO</button>
+  <button class="tab" role="tab" aria-selected="false" onclick="showPage(2)"><span class="tab-num">Approach 2</span>ML Lending</button>
+  <button class="tab" role="tab" aria-selected="false" onclick="showPage(3)"><span class="tab-num">Approach 3</span>Alt-Data Lending</button>
+</nav>
+
+<!-- ====== PAGE 0: HOW LENDING WORKS ====== -->
+<section class="page active" id="page-0" role="tabpanel">
+
+<h2>The Business of Lending</h2>
+
+<p>Every time a bank approves a loan, it is making a bet: that you will pay the money back, plus interest, on schedule. If the bank is right, it earns a return. If it is wrong, it loses the money it lent you. The entire lending industry is built on making this bet correctly, millions of times over.</p>
+
+<p>Banks borrow money cheaply (from depositors and wholesale markets) and lend it at higher rates. The difference, called the <strong>spread</strong>, is their primary revenue. But some borrowers do not pay back. When that happens, the bank loses not just the interest but the principal. Too many defaults and the bank is insolvent.</p>
+
+<h3>Interest Rates as Risk Pricing</h3>
+
+<p>Lenders charge different rates to different people, and the reason is math. A borrower who is very likely to repay gets a low rate (say 5%). A riskier borrower gets a higher rate (say 15%). A borrower the lender expects will default gets denied entirely.</p>
+
+<div class="callout info">
+  <strong>Why higher rates for riskier borrowers?</strong>
+  Consider 100 borrowers each taking a $10,000 loan. If 2 out of 100 default, the lender loses $20,000. The interest from the other 98 must cover that loss plus costs plus profit. If 10 out of 100 default, the lender loses $100,000, and rates on the other 90 must be much higher to make the math work. The rate IS the risk.
+</div>
+
+<p>The lender's goal is not to avoid risk entirely. A lender that only approves the safest 10% of applicants leaves enormous revenue on the table. The goal is to <strong>price risk accurately</strong>: set rates that compensate for actual default probability and lend to as many people as possible at rates that work for both sides.</p>
+
+<h3>Credit Scores: The Sorting Tool</h3>
+
+<p>How do you evaluate millions of loan applicants quickly? For the past 35 years, the answer has been the credit score. The most common is the FICO score: a number between 300 and 850 summarizing your credit history. High score means you have a track record of paying back debt on time. Low score means you do not.</p>
+
+<p>Lenders set cutoffs. Above 720 is usually "prime" (best rates). Between 620 and 720 is "near-prime." Below 620 is "subprime" (high rates or denial). These cutoffs determine who gets access to affordable credit and who does not.</p>
+
+<h3>The Access Problem</h3>
+
+<p>Credit scores work well for people with long, documented credit histories. They fail for everyone else.</p>
+
+<p>According to the <a href="https://www.consumerfinance.gov/data-research/research-reports/data-point-credit-invisibles/" target="_blank" rel="noopener">Consumer Financial Protection Bureau</a>, 26 million American adults are "credit invisible" (no credit file at all) and another 19 million are "unscorable" (too thin to generate a score). These 45 million people are not necessarily bad risks. Many are recent graduates, immigrants, cash-economy workers, or people who have simply never borrowed. They are invisible to the system.</p>
+
+<div class="callout positive">
+  <strong>The promise of better algorithms</strong>
+  What if lenders could assess risk using more data and more sophisticated analysis? They could approve the recent graduate who always made student loan and rent payments on time. They could serve the immigrant who ran a successful business abroad. They could reach the gig worker whose bank account shows steady deposits. Better algorithms do not just help lenders make more money. They give people fair access to credit they can actually handle.
+</div>
+
+<h3>When Scoring Goes Wrong</h3>
+
+<p>In the years before the 2008 financial crisis, mortgage lenders approved millions of borrowers who could not actually afford their loans. Many had credit scores that looked adequate: they had some credit history and were current on existing accounts. But the scores did not capture their ability to pay under stress: what happens when the adjustable rate resets, when housing prices drop, when they lose a job.</p>
+
+<p>When housing prices fell, millions defaulted. Many were recent immigrants and first-time buyers with "thin file" credit profiles who had been sold mortgages they did not understand and could not sustain. The scoring system failed both the borrowers (who lost their homes) and the lenders (who lost billions).</p>
+
+<p>The lesson: <strong>a score that does not capture real ability to pay is dangerous for everyone</strong>. The three approaches that follow represent three different attempts to score more accurately.</p>
+
+<div class="page-nav">
+  <span></span>
+  <button class="nav-btn" onclick="showPage(1)">Next: Traditional FICO →</button>
+</div>
+
+</section>
+
+<!-- ====== PAGE 1: TRADITIONAL FICO ====== -->
+<section class="page" id="page-1" role="tabpanel">
+
+<h2>Approach 1: Traditional FICO Scoring</h2>
+
+<p>The FICO score was introduced in 1989 by Fair Isaac Corporation. Before FICO, lending decisions were local and subjective: a loan officer would interview you, check your references, and make a judgment call. This system was slow, expensive, and rife with discrimination. FICO replaced subjective judgment with a standardized number.</p>
+
+<h3>The Five Factors</h3>
+
+<ol>
+  <li><strong>Payment History (35%):</strong> Have you paid bills on time? Late payments, collections, and bankruptcies pull this down.</li>
+  <li><strong>Credit Utilization (30%):</strong> How much of your available credit are you using? Using $3,000 of a $10,000 limit (30%) is fine. Using $9,000 (90%) signals strain.</li>
+  <li><strong>Length of Credit History (15%):</strong> How long have your accounts been open? Longer history means more data.</li>
+  <li><strong>New Credit (10%):</strong> Have you opened many new accounts recently? Multiple applications in a short period can signal desperation.</li>
+  <li><strong>Credit Mix (10%):</strong> Do you have different types of credit (cards, auto loan, mortgage)? Diversity suggests experience.</li>
+</ol>
+
+<h3>Try It: FICO Score Simulator</h3>
+<p>Select an applicant to see how FICO evaluates their credit profile.</p>
+
+<div class="profiles" id="fico-profiles"></div>
+<div class="analysis hidden" id="fico-analysis">Select an applicant above to see their FICO analysis</div>
+
+<h3>Strengths</h3>
+<ul>
+  <li><strong>Standardized:</strong> Every applicant measured the same way, reducing (though not eliminating) discrimination.</li>
+  <li><strong>Fast and cheap:</strong> A score is pulled in seconds for pennies.</li>
+  <li><strong>Transparent framework:</strong> The five factors and their weights are publicly known.</li>
+  <li><strong>Regulatory track record:</strong> Decades of legal precedent around fair lending with FICO.</li>
+</ul>
+
+<h3>Weaknesses</h3>
+<ul>
+  <li><strong>Thin-file problem:</strong> Cannot score people without credit history. Being responsible with cash does not count.</li>
+  <li><strong>Backward-looking:</strong> Measures past behavior, not future capacity. Income, education, and career trajectory are invisible.</li>
+  <li><strong>Blunt instrument:</strong> Only ~30 variables. Two people with identical scores can have very different risk profiles.</li>
+  <li><strong>Slow to improve:</strong> Building a good score takes years. No shortcut for someone just entering the system.</li>
+</ul>
+
+<div class="page-nav">
+  <button class="nav-btn secondary" onclick="showPage(0)">← How Lending Works</button>
+  <button class="nav-btn" onclick="showPage(2)">Next: ML Lending →</button>
+</div>
+
+</section>
+
+<!-- ====== PAGE 2: ML LENDING (UPSTART) ====== -->
+<section class="page" id="page-2" role="tabpanel">
+
+<h2>Approach 2: Machine Learning Lending</h2>
+
+<p>Upstart was founded in 2012 by former Google employees with a hypothesis: machine learning models trained on thousands of variables could predict loan defaults more accurately than FICO's formula. They were right. The results earned a no-action letter from the <a href="https://www.consumerfinance.gov/about-us/newsroom/cfpb-announces-first-no-action-letter-upstart-network/" target="_blank" rel="noopener">Consumer Financial Protection Bureau</a> in 2017, giving regulatory clearance to use education and employment data in lending decisions.</p>
+
+<h3>What ML Adds to Credit Scoring</h3>
+
+<p>Upstart starts with the same credit data FICO uses, then layers on:</p>
+
+<ul>
+  <li><strong>Education:</strong> Degree type, field of study, school attended.</li>
+  <li><strong>Employment:</strong> Job title, employer, industry, tenure.</li>
+  <li><strong>Income trajectory:</strong> Not just current income but direction. Growing or declining?</li>
+  <li><strong>Cost of living:</strong> Adjusted for local housing and expense levels.</li>
+  <li><strong>Bank account data:</strong> Cash flow patterns, savings behavior, recurring deposits.</li>
+</ul>
+
+<p>The ML model (gradient-boosted trees, not a single formula) processes <strong>over 1,600 variables</strong> versus FICO's ~30. It finds non-obvious patterns: correlations between specific education/employment combinations and default rates that no human analyst would think to code as rules.</p>
+
+<h3>Try It: FICO vs. Upstart Comparison</h3>
+<p>Select an applicant to see how the two systems evaluate the same person.</p>
+
+<div class="profiles" id="upstart-profiles"></div>
+<div class="analysis hidden" id="upstart-analysis">Select an applicant above to see the comparison</div>
+
+<h3>The Results</h3>
+
+<div class="callout positive">
+  <strong>By the numbers</strong>
+  According to Upstart's public data, their ML model produces 75% fewer defaults at the same approval rate, OR 27% more approvals at the same default rate. The biggest beneficiaries: young borrowers, thin-file applicants, and people with non-traditional career paths.
+</div>
+
+<h3>The Bias Question</h3>
+
+<p>ML models find any pattern that predicts default, including patterns correlated with race, even when race is not an input variable. ZIP code, university attended, and field of study can serve as proxies for protected characteristics. If graduates of historically Black colleges default at different rates (for any reason, including systemic inequity), the model will pick up that pattern.</p>
+
+<p>The debate is ongoing: does ML lending reduce bias (by finding creditworthy people FICO misses) or amplify it (by finding new proxies for discrimination)? Evidence suggests it does both, depending on implementation. The regulatory framework is still evolving.</p>
+
+<div class="page-nav">
+  <button class="nav-btn secondary" onclick="showPage(1)">← Traditional FICO</button>
+  <button class="nav-btn" onclick="showPage(3)">Next: Alt-Data Lending →</button>
+</div>
+
+</section>
+
+<!-- ====== PAGE 3: ALT-DATA (TALA) ====== -->
+<section class="page" id="page-3" role="tabpanel">
+
+<h2>Approach 3: Alternative Data Lending</h2>
+
+<p>FICO requires credit history. Upstart requires credit history plus more. Tala requires neither. Founded in 2014, Tala operates in Kenya, the Philippines, Mexico, and India, serving people who have <strong>zero</strong> formal credit history. Its approach: use smartphone behavioral data to assess creditworthiness from scratch.</p>
+
+<h3>The Unbanked Problem</h3>
+
+<p>According to the <a href="https://www.worldbank.org/en/topic/financialinclusion/overview" target="_blank" rel="noopener">World Bank</a>, approximately 1.4 billion adults worldwide have no bank account. In sub-Saharan Africa, only about 55% of adults have any formal financial account. These people have legitimate credit needs (business inventory, medical emergencies, school fees) but no way to prove creditworthiness under traditional systems.</p>
+
+<h3>What Tala Analyzes</h3>
+
+<p>When a user applies for a Tala loan, the app (with permission) analyzes behavioral signals from their smartphone:</p>
+
+<ul>
+  <li><strong>Phone usage consistency:</strong> Regular daily patterns suggest routine and stability.</li>
+  <li><strong>Financial app usage:</strong> Active use of savings or mobile money apps (like M-Pesa) signals financial awareness.</li>
+  <li><strong>Contact list stability:</strong> A consistent network of contacts suggests social rootedness.</li>
+  <li><strong>Location patterns:</strong> Regular commute to a workplace indicates employment stability.</li>
+  <li><strong>Communication regularity:</strong> Consistent calling and messaging patterns signal social stability.</li>
+  <li><strong>Device maintenance:</strong> Keeping the phone charged, updated, and organized correlates with responsibility.</li>
+</ul>
+
+<h3>Try It: What Does Tala See?</h3>
+<p>Select a borrower to see how phone behavioral data becomes a credit assessment.</p>
+
+<div class="profiles" id="tala-profiles"></div>
+<div class="analysis hidden" id="tala-analysis">Select an applicant above to see their phone data profile</div>
+
+<h3>The Results</h3>
+
+<p>Tala has disbursed over $4 billion in loans since 2014. Average loan sizes are small ($50 to $200) because these are first-time borrowers building a track record. Default rates are competitive with traditional microlenders. For millions of users, a Tala loan is their first interaction with formal credit.</p>
+
+<h3>The Privacy Tradeoff</h3>
+
+<div class="callout warning">
+  <strong>What you give up</strong>
+  Tala's model requires access to your contacts, location, app usage, and communication patterns. This is far more invasive than a traditional credit check. The exchange is explicit: share your behavioral data, get access to credit you could not get otherwise. For someone with no alternatives, this may be worth it. But the data infrastructure could be used for purposes beyond lending, and regulatory frameworks for this type of collection barely exist in most markets.
+</div>
+
+<div class="page-nav">
+  <button class="nav-btn secondary" onclick="showPage(2)">← ML Lending</button>
+  <span></span>
+</div>
+
+<footer class="site-footer">
+  <p><strong>Further Reading (Optional)</strong></p>
+  <ul>
+    <li><a href="https://www.consumerfinance.gov/data-research/research-reports/data-point-credit-invisibles/" target="_blank" rel="noopener">Data Point: Credit Invisibles</a> (CFPB)</li>
+    <li><a href="https://www.brookings.edu/articles/an-ai-fair-lending-policy-agenda-for-the-federal-financial-regulators/" target="_blank" rel="noopener">An AI Fair Lending Policy Agenda</a> (Brookings)</li>
+    <li><a href="https://www.federalreserve.gov/econres/feds/files/2017056pap.pdf" target="_blank" rel="noopener">Machine Learning and Credit Risk</a> (Federal Reserve Board)</li>
+  </ul>
+  <p style="margin-top:1rem">FINAN VIII: Future of Finance · Rize Education</p>
+</footer>
+
+</section>
+</div>
+
+<script>
+function showPage(n){
+  document.querySelectorAll('.page').forEach((p,i)=>p.classList.toggle('active',i===n));
+  document.querySelectorAll('.tab').forEach((t,i)=>{t.classList.toggle('active',i===n);t.setAttribute('aria-selected',i===n)});
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+const ficoApplicants=[
+  {name:'Maria',initial:'M',title:'Recent Graduate, 22',bio:'Got her first credit card 14 months ago. Always pays on time, uses about 25% of her limit. No other accounts.',
+    factors:[{label:'Payment History',weight:'35%',value:85,note:'Perfect, but only 14 months of data'},{label:'Credit Utilization',weight:'30%',value:75,note:'25% usage, healthy range'},{label:'Length of History',weight:'15%',value:20,note:'Just over 1 year, very short'},{label:'New Credit',weight:'10%',value:50,note:'1 recent account opened'},{label:'Credit Mix',weight:'10%',value:15,note:'Only one credit card, no variety'}],
+    score:648,rating:'fair',
+    decision:{approved:false,text:'DENIED',detail:'Insufficient credit history. FICO requires a longer track record before approving unsecured credit at competitive rates.'},
+    realRisk:'Maria is responsible with money. She pays every bill on time and lives within her means. But FICO only sees 14 months of one credit card.',
+    insight:'A person who would almost certainly repay a loan is denied because she has not had credit long enough for FICO to trust her.'},
+  {name:'James',initial:'J',title:'Established Professional, 45',bio:'Twenty-year credit history. Mortgage, two credit cards, paid-off auto loan. Never missed a payment. Uses 15% of available credit.',
+    factors:[{label:'Payment History',weight:'35%',value:98,note:'20 years of perfect payments'},{label:'Credit Utilization',weight:'30%',value:90,note:'Low 15% utilization'},{label:'Length of History',weight:'15%',value:95,note:'20 years, excellent'},{label:'New Credit',weight:'10%',value:80,note:'No recent applications'},{label:'Credit Mix',weight:'10%',value:90,note:'Mortgage, cards, auto: diverse mix'}],
+    score:782,rating:'excellent',
+    decision:{approved:true,text:'APPROVED at 5.2%',detail:'Excellent credit profile. Qualifies for prime rates on personal loans up to $50,000.'},
+    realRisk:'James is exactly who FICO was designed for: decades of documented credit behavior. The score accurately reflects his low risk.',
+    insight:'FICO works well for borrowers with long, well-documented credit histories. James gets the rate he deserves.'},
+  {name:'Chen',initial:'C',title:'Recent Immigrant, 3 Years in US',bio:'Moved from China in 2022. Has a secured credit card (18 months) and is authorized on a friend\'s account. Earns $142K as a software engineer.',
+    factors:[{label:'Payment History',weight:'35%',value:80,note:'18 months, on time, but short'},{label:'Credit Utilization',weight:'30%',value:70,note:'30% usage on small credit limit'},{label:'Length of History',weight:'15%',value:15,note:'Under 2 years, very thin'},{label:'New Credit',weight:'10%',value:45,note:'2 recent accounts'},{label:'Credit Mix',weight:'10%',value:25,note:'Only secured card + authorized user'}],
+    score:621,rating:'fair',
+    decision:{approved:false,text:'DENIED',detail:'Near-prime score but insufficient history depth. May qualify for a secured loan with a deposit.'},
+    realRisk:'Chen earns $142K/year at a stable company. He successfully managed finances in China for 15 years. FICO sees none of this.',
+    insight:'A high-income professional with a strong financial track record abroad is denied because his U.S. credit file is only 18 months old.'},
+  {name:'Aisha',initial:'A',title:'Rebuilding After Bankruptcy, 32',bio:'Filed bankruptcy 4 years ago after a medical emergency. Since then: perfect payments on a secured card and small personal loan. Steady nursing job for 3 years.',
+    factors:[{label:'Payment History',weight:'35%',value:55,note:'Bankruptcy on record, but 4 years of perfect payments since'},{label:'Credit Utilization',weight:'30%',value:80,note:'20% usage, well managed'},{label:'Length of History',weight:'15%',value:45,note:'Oldest active account is 4 years'},{label:'New Credit',weight:'10%',value:60,note:'1 account opened 2 years ago'},{label:'Credit Mix',weight:'10%',value:40,note:'Secured card + personal loan'}],
+    score:638,rating:'fair',
+    decision:{approved:false,text:'DENIED',detail:'Bankruptcy remains on credit report for 7-10 years. Score improving but below most lender cutoffs.'},
+    realRisk:'Aisha went bankrupt from medical debt, not financial irresponsibility. She has been financially disciplined for 4 years. Her real default risk is low.',
+    insight:'FICO treats a medical bankruptcy the same as reckless spending. Aisha is punished for years for something largely outside her control.'},
+  {name:'Kevin',initial:'K',title:'Sales Manager, 41',bio:'15-year credit history with a mortgage, two car loans, and three credit cards. Always pays on time. But he was laid off 6 months ago and has been living on credit card cash advances while job searching.',
+    factors:[{label:'Payment History',weight:'35%',value:95,note:'15 years of on-time payments, zero delinquencies'},{label:'Credit Utilization',weight:'30%',value:40,note:'68% usage, up from 22% a year ago (rising fast)'},{label:'Length of History',weight:'15%',value:90,note:'15 years, very strong'},{label:'New Credit',weight:'10%',value:55,note:'2 recent credit inquiries'},{label:'Credit Mix',weight:'10%',value:85,note:'Mortgage, auto, cards: diverse'}],
+    score:724,rating:'good',
+    decision:{approved:true,text:'APPROVED at 6.8%',detail:'Good credit profile with long history and strong payment record. Approved for a personal loan up to $30,000.'},
+    realRisk:'Kevin has no income. He is burning through credit card cash advances at 24% APR and his utilization is climbing monthly. His score still reflects 15 years of good behavior, not his current trajectory.',
+    insight:'FICO is backward-looking: it rewards Kevin for 15 years of payments and does not see that he lost his job or that his spending pattern has changed. A lender trusting this score is making a risky bet.'}
+];
+
+const upstartApplicants=[
+  {name:'Maria',initial:'M',title:'Recent Graduate, 22',ficoScore:648,ficoDecision:{approved:false,text:'DENIED'},
+    ficoFactors:['Payment History: ✓ (short)','Utilization: ✓','History Length: ✗ (14 months)','New Credit: Neutral','Credit Mix: ✗ (thin)'],
+    mlExtras:[{label:'B.S. Computer Science, State University',tag:'pos',t:'+'},{label:'Employed at growing tech firm, 8 months',tag:'pos',t:'+'},{label:'Income: $62K and rising',tag:'pos',t:'+'},{label:'Rent payments on time (12 months)',tag:'pos',t:'+'},{label:'Student loan payments on time (6 months)',tag:'pos',t:'+'},{label:'Savings account with consistent deposits',tag:'pos',t:'+'}],
+    mlScore:'B+',
+    mlDecision:{approved:true,text:'APPROVED at 7.8%',detail:'ML identifies Maria as strong credit risk despite thin FICO file. Education, employment, and cash flow all signal low default probability.'},
+    insight:'The ML model sees what FICO cannot: a young professional with rising income, a technical degree, and consistent financial habits. The additional data flips denial to approval.'},
+  {name:'James',initial:'J',title:'Established Professional, 45',ficoScore:782,ficoDecision:{approved:true,text:'APPROVED at 5.2%'},
+    ficoFactors:['Payment History: ✓✓','Utilization: ✓✓','History Length: ✓✓','New Credit: ✓','Credit Mix: ✓✓'],
+    mlExtras:[{label:'MBA, well-regarded program',tag:'pos',t:'+'},{label:'VP at Fortune 500, 8 years',tag:'pos',t:'+'},{label:'Income: $185K, stable',tag:'pos',t:'+'},{label:'Mortgage current, 15 years remaining',tag:'neutral',t:'·'},{label:'High fixed expenses (private school, HOA)',tag:'neutral',t:'·'}],
+    mlScore:'A',
+    mlDecision:{approved:true,text:'APPROVED at 5.0%',detail:'Both systems agree. ML confirms what the credit file shows, offers a marginally better rate.'},
+    insight:'For well-documented borrowers like James, FICO and ML agree. The ML model offers a slightly better rate because it can see income stability directly.'},
+  {name:'Chen',initial:'C',title:'Recent Immigrant, 3 Years in US',ficoScore:621,ficoDecision:{approved:false,text:'DENIED'},
+    ficoFactors:['Payment History: ✓ (short)','Utilization: ✓','History Length: ✗ (18 months)','New Credit: Neutral','Credit Mix: ✗ (thin)'],
+    mlExtras:[{label:'M.S. Computer Science, top program',tag:'pos',t:'+'},{label:'Senior engineer, major tech company',tag:'pos',t:'+'},{label:'Income: $142K, significant raise last year',tag:'pos',t:'+'},{label:'Bank deposits consistent and high',tag:'pos',t:'+'},{label:'15 years professional experience (overseas)',tag:'pos',t:'+'},{label:'No U.S. asset history',tag:'neg',t:'-'}],
+    mlScore:'B+',
+    mlDecision:{approved:true,text:'APPROVED at 8.5%',detail:'ML recognizes strong income, education, and employment. Rate slightly higher due to shorter domestic footprint, but the decision flips from denial to approval.'},
+    insight:'Chen is a high-income engineer that FICO cannot evaluate. ML bridges the gap with education, employment, and cash flow. Without it, Chen pays subprime rates or is denied entirely.'},
+  {name:'Aisha',initial:'A',title:'Rebuilding After Bankruptcy, 32',ficoScore:638,ficoDecision:{approved:false,text:'DENIED'},
+    ficoFactors:['Payment History: ✗ (bankruptcy)','Utilization: ✓','History Length: Fair','New Credit: ✓','Credit Mix: Fair'],
+    mlExtras:[{label:'Employed as nurse, 3 years same hospital',tag:'pos',t:'+'},{label:'Income: $58K, steady with overtime',tag:'pos',t:'+'},{label:'4 years perfect post-bankruptcy payments',tag:'pos',t:'+'},{label:'Bankruptcy cause: medical debt ($45K)',tag:'neutral',t:'·'},{label:'Savings account growing steadily',tag:'pos',t:'+'},{label:'No new delinquencies since bankruptcy',tag:'pos',t:'+'}],
+    mlScore:'B-',
+    mlDecision:{approved:true,text:'APPROVED at 15.1%',detail:'ML sees the recovery trend and stable employment but prices the residual risk. A 15% rate on a $5,000 loan is expensive, but Aisha has no other path to affordable credit.'},
+    insight:'This is where ML lending gets complicated. FICO says no. ML says yes, but at 15%. Is a 15% loan "inclusion" because it is better than a payday lender at 400%? Or is it a system that charges vulnerable people more for the privilege of access? Both readings are defensible. The tension is real.'},
+  {name:'Kevin',initial:'K',title:'Sales Manager, 41',ficoScore:724,ficoDecision:{approved:true,text:'APPROVED at 6.8%'},
+    ficoFactors:['Payment History: ✓✓','Utilization: ↑ Rising','History Length: ✓✓','New Credit: Neutral','Credit Mix: ✓✓'],
+    mlExtras:[{label:'Laid off 6 months ago, currently unemployed',tag:'neg',t:'-'},{label:'Credit utilization rising: 22% → 45% → 68% over 6 months',tag:'neg',t:'-'},{label:'Cash advance usage started 4 months ago',tag:'neg',t:'-'},{label:'Bank account balance declining rapidly',tag:'neg',t:'-'},{label:'Job market in his sector contracting (industry signal)',tag:'neg',t:'-'},{label:'15 years of excellent payment history',tag:'pos',t:'+'}],
+    mlScore:'D+',
+    mlDecision:{approved:false,text:'DENIED',detail:'ML detects severe trajectory risk. Rising utilization, cash advance pattern, no income, and depleting savings override the strong historical record.'},
+    insight:'FICO approved Kevin at 6.8% based on his 15-year track record. ML sees what FICO cannot: a borrower whose financial situation is deteriorating in real time. The historical record is excellent, but the trajectory points toward default. This is the mirror case: sometimes the new technology protects the lender (and the borrower from taking on debt they cannot repay).'}
+];
+
+const talaApplicants=[
+  {name:'Grace',initial:'G',title:'Shopkeeper, Nairobi',bio:'Runs a small retail shop. No bank account. Uses M-Pesa for all transactions. Wants a $150 loan for inventory before the holiday season.',
+    signals:[{icon:'📱',label:'Phone Usage',detail:'Consistent daily patterns, 6am-10pm',s:'strong',t:'Strong'},{icon:'💰',label:'M-Pesa Activity',detail:'40+ transactions/month, regular supplier payments',s:'strong',t:'Strong'},{icon:'👥',label:'Contact Network',detail:'180 contacts, stable over 6 months',s:'strong',t:'Strong'},{icon:'📍',label:'Location Pattern',detail:'Same shop daily, consistent home address',s:'strong',t:'Strong'},{icon:'📊',label:'Financial Apps',detail:'Uses M-Shwari savings, regular small deposits',s:'strong',t:'Strong'},{icon:'🔋',label:'Device Care',detail:'Phone charged daily, apps updated regularly',s:'moderate',t:'Good'}],
+    score:82,decision:'Approved for $150 at 11% (30-day term)',
+    insight:'Grace has zero credit history but her phone tells a clear story: regular business activity, consistent routines, active savings, and a stable social network. The algorithm sees a reliable shopkeeper who will use the loan for inventory and repay from holiday sales.'},
+  {name:'Raj',initial:'R',title:'Gig Driver, Delhi',bio:'Drives for a ride-sharing platform. Income varies week to week. Has a basic savings account but no credit history. Wants $75 for vehicle maintenance.',
+    signals:[{icon:'📱',label:'Phone Usage',detail:'Active 14-16 hours daily, work-related',s:'strong',t:'Strong'},{icon:'💰',label:'Payment Apps',detail:'Regular ride-share payouts, variable amounts',s:'moderate',t:'Mixed'},{icon:'👥',label:'Contact Network',detail:'120 contacts, some churn over 6 months',s:'moderate',t:'Good'},{icon:'📍',label:'Location Pattern',detail:'Varies daily (driving routes), consistent home base',s:'moderate',t:'Good'},{icon:'📊',label:'Financial Apps',detail:'Bank app used weekly, small balance',s:'moderate',t:'Good'},{icon:'🔋',label:'Device Care',detail:'Phone heavily used, charged multiple times/day',s:'strong',t:'Strong'}],
+    score:64,decision:'Approved for $75 at 15% (30-day term)',
+    insight:'Raj has irregular income but strong work signals: he drives every day, earns regular payouts, and maintains his primary work tool. The higher rate reflects income variability, but the approval reflects confidence that Raj is working and earning consistently.'},
+  {name:'Sofia',initial:'S',title:'University Student, Mexico City',bio:'First-year university student working part-time at a cafe. No credit history, no bank account. Wants $50 for textbooks.',
+    signals:[{icon:'📱',label:'Phone Usage',detail:'Regular patterns, quieter during class hours',s:'strong',t:'Strong'},{icon:'💰',label:'Payment Apps',detail:'Weekly cafe pay deposits, small consistent amounts',s:'moderate',t:'Good'},{icon:'👥',label:'Contact Network',detail:'95 contacts, growing (new university network)',s:'moderate',t:'Good'},{icon:'📍',label:'Location Pattern',detail:'University + cafe + home, very consistent',s:'strong',t:'Strong'},{icon:'📊',label:'Financial Apps',detail:'Downloaded budgeting app 3 months ago, uses it weekly',s:'strong',t:'Strong'},{icon:'🔋',label:'Device Care',detail:'Well-maintained, organized apps',s:'strong',t:'Strong'}],
+    score:71,decision:'Approved for $50 at 12% (45-day term)',
+    insight:'Sofia has no financial history at all, but her behavioral data paints a picture of a responsible, organized person: consistent routines, active budgeting app use, and stable location patterns. The algorithm gives her a chance to build credit history for the first time.'},
+  {name:'Daniel',initial:'D',title:'Market Vendor, Lagos',bio:'Sells electronics at a busy market. Uses multiple SIM cards, changes phones frequently. Wants a $200 loan for new inventory. No bank account.',
+    signals:[{icon:'📱',label:'Phone Usage',detail:'Irregular hours, long idle gaps, device changed twice in 4 months',s:'weak',t:'Weak'},{icon:'💰',label:'Payment Apps',detail:'Sporadic transfers, large amounts in/out with no pattern',s:'weak',t:'Weak'},{icon:'👥',label:'Contact Network',detail:'40 contacts, high turnover (60% different from 3 months ago)',s:'weak',t:'Weak'},{icon:'📍',label:'Location Pattern',detail:'Multiple locations, no consistent home or work base',s:'weak',t:'Weak'},{icon:'📊',label:'Financial Apps',detail:'No savings or budgeting apps installed',s:'weak',t:'Weak'},{icon:'🔋',label:'Device Care',detail:'Phone frequently powered off, apps rarely updated',s:'weak',t:'Weak'}],
+    score:23,decision:'Denied. Insufficient behavioral signals for credit assessment.',
+    insight:'Daniel may be a perfectly legitimate vendor whose lifestyle simply does not produce stable phone data. Frequent device changes (common among electronics sellers), cash-based income, and irregular hours are all normal in his line of work. But Tala cannot distinguish "cash-economy businessman" from "high risk" using phone signals alone. The system that helps Grace and Sofia cannot help Daniel. Alt-data lending expands access, but it has its own blind spots.'}
+];
+
+function renderProfiles(data,containerId,selectFn){
+  const c=document.getElementById(containerId);
+  data.forEach((a,i)=>{c.innerHTML+=`<div class="profile-card" onclick="${selectFn}(${i})" tabindex="0" role="button" aria-label="Select ${a.name}"><div class="avatar">${a.initial}</div><div class="pname">${a.name}</div><div class="ptitle">${a.title}</div></div>`});
+}
+
+function selectFICO(idx){
+  const a=ficoApplicants[idx];
+  document.querySelectorAll('#fico-profiles .profile-card').forEach((c,i)=>c.classList.toggle('selected',i===idx));
+  const p=document.getElementById('fico-analysis');p.classList.remove('hidden');
+  const bars=a.factors.map(f=>{const cls=f.value>=70?'high':f.value>=40?'mid':'low';return`<div class="factor"><div class="factor-header"><span class="factor-label">${f.label}</span><span class="factor-weight">${f.weight}</span></div><div class="factor-bar"><div class="factor-fill ${cls}" style="width:${f.value}%"></div></div><div class="factor-note">${f.note}</div></div>`}).join('');
+  const ml=((a.score-300)/550*100);const dc=a.decision.approved?'approved':'denied';
+  p.innerHTML=`<p style="margin-bottom:.5rem"><strong>${a.name}:</strong> ${a.bio}</p>${bars}<div class="score-section"><div><div class="score-number ${a.rating}">${a.score}</div><div class="score-label">${a.rating}</div></div><div class="score-detail"><div class="score-meter"><div class="score-marker" style="left:${ml}%"></div></div><div class="score-ranges"><span>300 Poor</span><span>580 Fair</span><span>670 Good</span><span>740 Excellent</span><span>850</span></div></div></div><div class="decision ${dc}"><div class="verdict">${a.decision.text}</div><div>${a.decision.detail}</div></div><div class="insight"><strong>What FICO misses: </strong>${a.realRisk}</div><div class="callout" style="margin-top:1rem"><strong>Key takeaway</strong>${a.insight}</div>`;
+}
+
+function selectUpstart(idx){
+  const a=upstartApplicants[idx];
+  document.querySelectorAll('#upstart-profiles .profile-card').forEach((c,i)=>c.classList.toggle('selected',i===idx));
+  const p=document.getElementById('upstart-analysis');p.classList.remove('hidden');
+  const fl=a.ficoFactors.map(f=>`<div class="fico-factor-line">${f}</div>`).join('');
+  const ml=a.mlExtras.map(f=>`<div class="extra-factor"><span>${f.label}</span><span class="tag ${f.tag}">${f.t}</span></div>`).join('');
+  const fc=a.ficoScore>=740?'excellent':a.ficoScore>=670?'good':a.ficoScore>=580?'fair':'poor';
+  const fdc=a.ficoDecision.approved?'approved':'denied';const mdc=a.mlDecision.approved?'approved':'denied';
+  p.innerHTML=`<div class="comparison"><div class="comp-panel"><h4>What FICO Sees</h4>${fl}<div class="score-section" style="margin:1rem 0 .5rem;padding:.7rem"><div class="score-number ${fc}" style="font-size:2rem">${a.ficoScore}</div></div><div class="decision ${fdc}" style="margin-top:.5rem"><div class="verdict">${a.ficoDecision.text}</div></div></div><div class="comp-panel ml"><h4>What Upstart Sees (FICO + ML)</h4><div style="font-size:.75rem;color:var(--muted);margin-bottom:.5rem">All FICO data plus:</div>${ml}<div class="score-section" style="margin:1rem 0 .5rem;padding:.7rem"><div class="score-number" style="font-size:2rem;color:var(--accent)">${a.mlScore}</div><div class="score-label">ML Risk Grade</div></div><div class="decision ${mdc}" style="margin-top:.5rem"><div class="verdict">${a.mlDecision.text}</div><div style="font-size:.82rem;margin-top:.2rem">${a.mlDecision.detail}</div></div></div></div><div class="insight"><strong>The difference: </strong>${a.insight}</div>`;
+}
+
+function selectTala(idx){
+  const a=talaApplicants[idx];
+  document.querySelectorAll('#tala-profiles .profile-card').forEach((c,i)=>c.classList.toggle('selected',i===idx));
+  const p=document.getElementById('tala-analysis');p.classList.remove('hidden');
+  const sigs=a.signals.map(s=>`<div class="signal"><div class="signal-icon ${s.s}">${s.icon}</div><div class="signal-text"><div class="signal-label">${s.label}</div><div class="signal-detail">${s.detail}</div></div><span class="signal-strength ${s.s}">${s.t}</span></div>`).join('');
+  p.innerHTML=`<p style="margin-bottom:.75rem"><strong>${a.name}:</strong> ${a.bio}</p><div class="phone-frame"><div class="phone-notch"></div><div class="phone-screen"><h4>Behavioral Credit Assessment</h4>${sigs}<div class="tala-result"><div class="tala-score">${a.score}/100</div><div class="tala-decision">${a.decision}</div></div></div></div><div class="insight" style="margin-top:1.25rem"><strong>What the data says: </strong>${a.insight}</div>`;
+}
+
+renderProfiles(ficoApplicants,'fico-profiles','selectFICO');
+renderProfiles(upstartApplicants,'upstart-profiles','selectUpstart');
+renderProfiles(talaApplicants,'tala-profiles','selectTala');
+</script>
+</body>
+</html>
